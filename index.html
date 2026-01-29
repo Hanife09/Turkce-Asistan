@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Türkçe Gramer Arkadaşı</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f3f3;
+            display: flex;
+            justify-content: center;
+            padding-top: 40px;
+        }
+        .chat-container {
+            width: 480px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .header {
+            background: #1976d2;
+            color: white;
+            padding: 12px 16px;
+            font-size: 18px;
+        }
+        .messages {
+            padding: 10px;
+            height: 400px;
+            overflow-y: auto;
+            background: #fafafa;
+        }
+        .message {
+            margin: 6px 0;
+            padding: 8px 10px;
+            border-radius: 6px;
+            max-width: 85%;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        .user {
+            background: #e1f5fe;
+            align-self: flex-end;
+        }
+        .bot {
+            background: #eeeeee;
+            align-self: flex-start;
+        }
+        .input-area {
+            display: flex;
+            border-top: 1px solid #ddd;
+        }
+        .input-area input {
+            flex: 1;
+            border: none;
+            padding: 10px;
+            font-size: 14px;
+        }
+        .input-area button {
+            border: none;
+            padding: 10px 16px;
+            background: #1976d2;
+            color: white;
+            cursor: pointer;
+        }
+        .input-area input:focus {
+            outline: none;
+        }
+        .input-area button:active {
+            background: #145ba3;
+        }
+    </style>
+</head>
+<body>
+<div class="chat-container">
+    <div class="header">
+        Türkçe Gramer Arkadaşı
+    </div>
+    <div class="messages" id="messages">
+        <div class="message bot">
+            Merhaba! Ben senin Türkçe gramer arkadaşınım. Bana <“zamanlar”, “ekler”, “cümle türleri”, “noktalama”, “sözcük türleri”> gibi konular sorabilirsin.
+        </div>
+    </div>
+    <div class="input-area">
+            <input type="text" id="inputMesaj" placeholder="Mesajını yaz ve Enter'a bas..." />
+            <button id="gonderBtn">Gönder</button>
+    </div>
+</div>
+
+<script>
+    const inputMesaj = document.getElementById("inputMesaj");
+    const gonderBtn = document.getElementById("gonderBtn");
+    const messagesDiv = document.getElementById("messages");
+
+    function mesajEkle(text, tur) {
+        const div = document.createElement("div");
+        div.classList.add("message");
+        div.classList.add(tur);
+        div.textContent = text;
+        messagesDiv.appendChild(div);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function rastgeleSec(liste) {
+        return liste[Math.floor(Math.random() * liste.length)];
+    }
+
+    // Basit “büyük konu haritası”
+    const gramerBilgi = {
+        zamanlar: {
+            ozet: "Türkçede temel zamanlar: geniş zaman, şimdiki zaman, gelecek zaman, görülen geçmiş (-di), öğrenilen geçmiş (-miş).",
+            detay: [
+                "Geniş zaman: Genel, alışkanlık, her zaman yapılan işler. Örnek: 'Her gün okula giderim.'",
+                "Şimdiki zaman: Şu an olan veya devam eden işler. Örnek: 'Şu anda ders çalışıyorum.'",
+                "Gelecek zaman: İleride yapılacak işler. Örnek: 'Yarın sinemaya gideceğim.'",
+                "Görülen geçmiş zaman (-di’li): Konuşanın bizzat gördüğü, yaşadığı olaylar. Örnek: 'Dün okula geç kaldım.'",
+                "Öğrenilen geçmiş zaman (-miş’li): Sonradan duyulan, öğrenilen olaylar. Örnek: 'Dün yağmur yağmış.'"
+            ]
+        },
+        ekler: {
+            ozet: "Ekler: yapım ekleri ve çekim ekleri. Çekim ekleri anlamı değiştirmez, sadece görev kazandırır.",
+            detay: [
+                "Yapım ekleri: Kelimenin türünü veya anlamını değiştirir. Örnek: 'yaz' (fiil) → 'yaz-ı' (isim).",
+                "Çekim ekleri: Kelimenin görevini, cümledeki ilişkisini gösterir. Örnek: 'ev-e', 'ev-de', 'ev-den'.",
+                "Hâl ekleri: -i (belirtme), -e (yönelme), -de (bulunma), -den (ayrılma).",
+                "İyelik ekleri: Bir şeye kimin ait olduğunu gösterir: ev-im, ev-in, ev-i, ev-imiz, ev-iniz, ev-leri."
+            ]
+        },
+        cumle_turleri: {
+            ozet: "Cümleler yüklemin türüne, anlamına ve yapısına göre sınıflanır.",
+            detay: [
+                "Yüklemin türüne göre: Fiil cümlesi (yüklem fiil), isim cümlesi (yüklem isim).",
+                "Anlamına göre: Olumlu, olumsuz, soru, ünlem cümleleri.",
+                "Yapısına göre: Basit, birleşik, sıralı, bağlı cümle."
+            ]
+        },
+        noktalama: {
+            ozet: "Noktalama işaretleri anlamı doğru aktarmak için kullanılır.",
+            detay: [
+                "Nokta ( . ): Cümle sonuna konur.",
+                "Virgül ( , ): Eş görevli kelime ve kelime gruplarını ayırmak için kullanılır.",
+                "Soru işareti ( ? ): Soru cümlelerinin sonuna konur.",
+                "Ünlem ( ! ): Sevinç, korku, şaşkınlık gibi duyguları ifade eden cümlelerin sonuna konur.",
+                "Tırnak işareti ( \" \" ): Doğrudan aktarılan sözleri gösterir."
+            ]
+        },
+        sozcuk_turleri: {
+            ozet: "Sözcük türleri: isim, fiil, sıfat, zamir, zarf, edat, bağlaç, ünlem.",
+            detay: [
+                "İsim: Varlıkların adını bildirir. Örnek: 'kitap', 'ev', 'mutluluk'.",
+                "Fiil: İş, oluş, hareket bildirir. Örnek: 'gitmek', 'okumak', 'gülmek'.",
+                "Sıfat: İsimleri niteleyen veya belirten sözcük. Örnek: 'kırmızı araba', 'üç çocuk'.",
+                "Zamir: İsmin yerini tutan sözcük. Örnek: 'ben, sen, o, bunu, şunu'.",
+                "Zarf: Fiili, sıfatı veya başka bir zarfı niteleyen sözcük. Örnek: 'çok hızlı koştu'."
+            ]
+        }
+    };
+
+    function selamlamaCevap() {
+        const cevaplar = [
+            "Merhaba! Hangi gramer konusunu merak ediyorsun? Zamanlar, ekler, cümle türleri, noktalama, sözcük türleri gibi.",
+            "Selam! Türkçe gramer hakkında her şeyi sorabilirsin. Örneğin: 'Zamanları açıklar mısın?'",
+            "Hoş geldin! İstersen bir konunun adını yaz: 'zamanlar', 'ekler', 'cümle türleri', 'noktalama', 'sözcük türleri'..."
+        ];
+        return rastgeleSec(cevaplar);
+    }
+
+    function cevapUret(metin) {
+        const m = metin.toLowerCase().trim();
+
+        if (m.includes("merhaba") || m.includes("selam") || m.includes("slm") || m.includes("hey")) {
+            return selamlamaCevap();
+        }
+
+        // Konu adlarıyla eşleştirme
+        if (m.includes("zaman") || m.includes("geniş zaman") || m.includes("şimdiki zaman") || m.includes("geçmiş zaman") || m.includes("gelecek zaman")) {
+            const k = gramerBilgi.zamanlar;
+            return k.ozet + " " + k.detay.join(" ");
+        }
+
+        if (m.includes("ek") || m.includes("çekim eki") || m.includes("yapım eki") || m.includes("iyelik eki") || m.includes("hal eki") || m.includes("hâl eki")) {
+            const k = gramerBilgi.ekler;
+            return k.ozet + " " + k.detay.join(" ");
+        }
+
+        if (m.includes("cümle tür") || m.includes("cumle tur") || m.includes("cumle türleri") || m.includes("cümle çeşit")) {
+            const k = gramerBilgi.cumle_turleri;
+            return k.ozet + " " + k.detay.join(" ");
+        }
+
+        if (m.includes("noktalama") || m.includes("yazım") || m.includes("yazim")) {
+            const k = gramerBilgi.noktalama;
+            return k.ozet + " " + k.detay.join(" ");
+        }
+
+        if (m.includes("sözcük tür") || m.includes("sozcuk tur") || m.includes("sözcük çeşit")) {
+            const k = gramerBilgi.sozcuk_turleri;
+            return k.ozet + " " + k.detay.join(" ");
+        }
+
+        if (m.includes("doğru mu") || m.includes("dogru mu")) {
+            return "Cümleni tam yazar mısın? Yazım ve temel gramer açısından birlikte bakalım.";
+        }
+
+        if (m.includes("nasıl yazılır") || m.includes("nasil yazilir")) {
+            return "Merak ettiğin kelimeyi tek başına yaz; sana doğru yazımı hakkında açıklama yapmaya çalışırım.";
+        }
+
+        return "Bu soruyu tam anlayamadım. Hangi gramer konusuyla ilgili olduğunu (zamanlar, ekler, cümle türleri, noktalama, sözcük türleri) da yazabilir misin?";
+    }
+
+    function mesajGonder() {
+        const text = inputMesaj.value.trim();
+        if (!text) return;
+
+        mesajEkle(text, "user");
+        inputMesaj.value = "";
+
+        const botCevap = cevapUret(text);
+        mesajEkle(botCevap, "bot");
+    }
+
+    gonderBtn.addEventListener("click", mesajGonder);
+    inputMesaj.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+            mesajGonder();
+        }
+    });
+</script>
+</body>
+</html>
